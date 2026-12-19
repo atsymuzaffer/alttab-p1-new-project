@@ -4,6 +4,8 @@
 import { useActionState } from "react";
 import { registerAttendeeAction } from "@/app/actions";
 import { FormErrors } from "./FormErrors";
+import { Button } from "./ui/Button";
+import { Input } from "./ui/Field";
 
 export function RegistrationForm({ eventId }: { eventId: number }) {
   const [state, formAction, isPending] = useActionState(
@@ -13,18 +15,23 @@ export function RegistrationForm({ eventId }: { eventId: number }) {
 
   return (
     <form action={formAction} className="form" noValidate>
-      <label>
-        Ad soyad
-        <input name="fullName" defaultValue={state.values.fullName} />
-      </label>
-      <label>
-        E-posta
-        <input name="email" type="email" defaultValue={state.values.email} />
-      </label>
-      <button className="button" disabled={isPending}>
-        Kaydet
-      </button>
       <FormErrors errors={state.errors} />
+      <Input
+        label="Ad soyad"
+        name="fullName"
+        defaultValue={state.values.fullName}
+      />
+      <Input
+        label="E-posta"
+        name="email"
+        type="email"
+        defaultValue={state.values.email}
+      />
+      <div>
+        <Button icon="userPlus" disabled={isPending}>
+          Kaydet
+        </Button>
+      </div>
     </form>
   );
 }

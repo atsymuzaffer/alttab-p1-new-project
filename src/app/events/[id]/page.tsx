@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { AttendeeList } from "@/components/AttendeeList";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { SummaryCard } from "@/components/SummaryCard";
+import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
 import { formatDate } from "@/lib/format";
 import { getEventDetail } from "@/lib/services";
 
@@ -18,28 +20,37 @@ export default async function EventDetailPage({ params }: Props) {
   const { event, registrations, summary } = detail.value;
 
   return (
-    <>
-      <h1>{event.title}</h1>
-      <p className="muted">
-        {formatDate(event.date)} · {event.location} · Kontenjan:{" "}
-        {event.capacity}
-      </p>
+    <div className="stack">
+      <div className="page-header">
+        <div>
+          <h1>{event.title}</h1>
+          <p>
+            {formatDate(event.date)} · {event.location} · Kontenjan:{" "}
+            {event.capacity}
+          </p>
+        </div>
+      </div>
       {event.description && (
-        <p className="event-description">{event.description}</p>
+        <Card>
+          <p className="event-description">{event.description}</p>
+        </Card>
       )}
       <SummaryCard summary={summary} />
 
-      <h2>Katılımcı kaydı</h2>
-      {summary.available > 0 ? (
-        <RegistrationForm eventId={event.id} />
-      ) : (
-        <p className="notice">
-          Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.
-        </p>
-      )}
+      <Card title="Katılımcı kaydı">
+        {summary.available > 0 ? (
+          <RegistrationForm eventId={event.id} />
+        ) : (
+          <p className="notice notice-warning">
+            <Icon name="alert" />
+            Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.
+          </p>
+        )}
+      </Card>
 
-      <h2>Katılımcılar</h2>
-      <AttendeeList registrations={registrations} />
-    </>
+      <Card title="Katılımcılar" padded={false}>
+        <AttendeeList registrations={registrations} />
+      </Card>
+    </div>
   );
 }

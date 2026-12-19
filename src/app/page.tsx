@@ -1,6 +1,8 @@
 // Ana sayfa: tarihe göre sıralı etkinlik listesi.
 import Link from "next/link";
 import { connection } from "next/server";
+import { Card } from "@/components/ui/Card";
+import { Table } from "@/components/ui/Table";
 import { formatDate } from "@/lib/format";
 import { listEvents } from "@/lib/services";
 
@@ -10,12 +12,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1>Etkinlikler</h1>
+      <div className="page-header">
+        <div>
+          <h1>Etkinlikler</h1>
+          <p>Tüm etkinlikler tarihe göre sıralanır.</p>
+        </div>
+      </div>
       {events.length === 0 ? (
-        <p className="muted">Henüz etkinlik yok.</p>
+        <Card>
+          <p className="muted">Henüz etkinlik yok.</p>
+        </Card>
       ) : (
-        <div className="table-wrapper">
-          <table>
+        <Card padded={false}>
+          <Table caption="Etkinlikler">
             <thead>
               <tr>
                 <th>Başlık</th>
@@ -38,8 +47,8 @@ export default async function HomePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
+        </Card>
       )}
     </>
   );
