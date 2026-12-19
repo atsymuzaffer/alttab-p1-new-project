@@ -1,55 +1,63 @@
-// Ana sayfa: tarihe göre sıralı etkinlik listesi.
-import Link from "next/link";
+// Ana sayfa: genel istatistikler ve aranabilir, filtrelenebilir etkinlik listesi.
 import { connection } from "next/server";
-import { Card } from "@/components/ui/Card";
-import { Table } from "@/components/ui/Table";
-import { formatDate } from "@/lib/format";
+import { EventBrowser, NoEvents } from "@/components/EventBrowser";
+import { StatCard } from "@/components/StatCard";
+import { ButtonLink } from "@/components/ui/Button";
+import { computeStats } from "@/lib/dashboard";
 import { listEvents } from "@/lib/services";
+import { todayDate } from "@/lib/validation";
+
+const numberFormat = new Intl.NumberFormat("tr-TR");
 
 export default async function HomePage() {
   await connection(); // sayfa derlemede değil, her istekte güncel veriyle üretilsin
   const events = listEvents();
+  const stats = computeStats(events);
 
   return (
-    <>
+    <div className="stack">
       <div className="page-header">
         <div>
-          <h1>Etkinlikler</h1>
-          <p>Tüm etkinlikler tarihe göre sıralanır.</p>
+          <h1>Genel bakış</h1>
+          <p>Etkinliklerinizin kayıt ve kontenjan durumu.</p>
         </div>
+        <ButtonLink href="/events/new" icon="plus">
+          Yeni etkinlik
+        </ButtonLink>
       </div>
+
+      <dl className="stat-grid" aria-label="İstatistikler">
+        <StatCard
+          icon="calendar"
+          label="Toplam etkinlik"
+          value={numberFormat.format(stats.totalEvents)}
+          hint="Planlanan ve geçmiş tüm etkinlikler"
+        />
+        <StatCard
+          icon="users"
+          label="Kayıtlı katılımcı"
+          value={numberFormat.format(stats.totalRegistered)}
+          hint="Tüm etkinliklerdeki kayıtlar"
+        />
+        <StatCard
+          icon="ticket"
+          label="Boş kontenjan"
+          value={numberFormat.format(stats.totalAvailable)}
+          hint="Yeni kayıt alınabilecek yer"
+        />
+        <StatCard
+          icon="gauge"
+          label="Genel doluluk"
+          value={`%${stats.occupancyRate}`}
+          hint="Kayıtlı / toplam kontenjan"
+        />
+      </dl>
+
       {events.length === 0 ? (
-        <Card>
-          <p className="muted">Henüz etkinlik yok.</p>
-        </Card>
+        <NoEvents />
       ) : (
-        <Card padded={false}>
-          <Table caption="Etkinlikler">
-            <thead>
-              <tr>
-                <th>Başlık</th>
-                <th>Tarih</th>
-                <th>Yer</th>
-                <th>Kayıtlı / Kontenjan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events.map((event) => (
-                <tr key={event.id}>
-                  <td>
-                    <Link href={`/events/${event.id}`}>{event.title}</Link>
-                  </td>
-                  <td>{formatDate(event.date)}</td>
-                  <td>{event.location}</td>
-                  <td>
-                    {event.registeredCount} / {event.capacity}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Card>
+        <EventBrowser events={events} today={todayDate()} />
       )}
-    </>
+    </div>
   );
 }
