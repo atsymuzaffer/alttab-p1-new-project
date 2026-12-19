@@ -1,7 +1,8 @@
 // Tüm sayfaların ortak iskeleti: üst menü ve içerik alanı.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,17 +12,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
+    // data-theme, sayfa çizilmeden önce THEME_INIT_SCRIPT ile ayarlanır.
+    <html lang="tr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
-        <header className="site-header">
-          <Link href="/" className="site-title">
-            Etkinlik Kayıt
-          </Link>
-          <Link href="/events/new" className="button">
-            Yeni etkinlik
-          </Link>
-        </header>
-        <main>{children}</main>
+        <a href="#main" className="skip-link">
+          İçeriğe geç
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
       </body>
     </html>
   );
