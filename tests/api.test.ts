@@ -1,5 +1,5 @@
 // API testleri: Route Handler fonksiyonları sunucu açmadan doğrudan çağrılır.
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { GET as getEvent } from "@/app/api/events/[id]/route";
 import { POST as postRegistration } from "@/app/api/events/[id]/registrations/route";
 import { GET as getEvents, POST as postEvent } from "@/app/api/events/route";
@@ -50,6 +50,34 @@ describe("/api/events", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
       errors: ["Kontenjan 1 veya daha büyük bir tam sayı olmalı."],
+    });
+  });
+
+  describe("geçmiş tarih kuralı", () => {
+    const NOW = new Date("2030-05-20T09:00:00Z");
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("POST bugünden önceki tarihte 400 ve hata mesajı döndürür", async () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+      const body = JSON.stringify({ ...validEvent, date: "2030-05-19" });
+      const response = await postEvent(postRequest(body));
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        errors: ["Etkinlik tarihi bugünden önce olamaz."],
+      });
+    });
+
+    test("POST bugünün tarihiyle etkinlik oluşturur", async () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+      const body = JSON.stringify({ ...validEvent, date: "2030-05-20" });
+      const response = await postEvent(postRequest(body));
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toMatchObject({ date: "2030-05-20" });
     });
   });
 
