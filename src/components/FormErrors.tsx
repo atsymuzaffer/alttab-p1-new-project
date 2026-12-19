@@ -1,12 +1,17 @@
-// Formların altında gösterilen hata listesi.
+// Formun üstünde gösterilen, belirli bir alana ait olmayan hatalar.
+import { Icon } from "./ui/Icon";
+
 export function FormErrors({ errors }: { errors: string[] }) {
   if (errors.length === 0) return null;
 
   return (
-    <ul className="form-errors" role="alert">
-      {errors.map((error) => (
-        <li key={error}>{error}</li>
-      ))}
-    </ul>
+    <div className="form-errors" role="alert">
+      <Icon name="alert" />
+      <ul>
+        {errors.map((error) => (
+          <li key={error}>{error}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
