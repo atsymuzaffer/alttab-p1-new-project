@@ -61,3 +61,5 @@ Hatalar `{ "errors": ["..."] }` biçiminde döner.
 ## Veritabanı
 
 Veriler `data/app.db` dosyasında tutulur. Farklı bir dosya için `DATABASE_PATH` ortam değişkenini ayarlayın.
+
+Tablolar ilk bağlantıda oluşturulur. Sonradan eklenen kolonlar (ör. `events.description`) eski bir `data/app.db` dosyasına da ilk bağlantıda `ALTER TABLE` ile eklenir; mevcut veriler silinmez.

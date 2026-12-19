@@ -10,7 +10,8 @@ const CREATE_TABLES = `
     date TEXT NOT NULL,
     location TEXT NOT NULL,
     capacity INTEGER NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT ''
   );
 
   CREATE TABLE IF NOT EXISTS registrations (
@@ -32,8 +33,21 @@ export function getDb(): Database.Database {
     mkdirSync(dirname(path), { recursive: true });
     connection = new Database(path);
     connection.exec(CREATE_TABLES);
+    migrate(connection);
   }
   return connection;
+}
+
+// Tablo bu kolonlar eklenmeden önce oluşturulduysa eksik kolonları ekler; veri silinmez.
+function migrate(db: Database.Database): void {
+  const columns = db.prepare("PRAGMA table_info(events)").all() as {
+    name: string;
+  }[];
+  if (!columns.some((column) => column.name === "description")) {
+    db.exec(
+      "ALTER TABLE events ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+    );
+  }
 }
 
 export function closeDb(): void {
