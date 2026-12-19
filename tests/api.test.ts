@@ -53,6 +53,32 @@ describe("/api/events", () => {
     });
   });
 
+  test("POST açıklamayı kaydeder ve yanıtta döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, description: "Tanıtım" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ description: "Tanıtım" });
+  });
+
+  test("POST açıklama yoksa boş açıklama döndürür", async () => {
+    const response = await postEvent(postRequest(JSON.stringify(validEvent)));
+    expect(await response.json()).toMatchObject({ description: "" });
+  });
+
+  test("POST 500 karakterden uzun açıklamada 400 döndürür", async () => {
+    const body = JSON.stringify({
+      ...validEvent,
+      description: "a".repeat(501),
+    });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Açıklama en fazla 500 karakter olabilir."],
+    });
+  });
+
   test.each(["bu json değil", "null"])(
     "POST bozuk gövdede 400 döndürür: %j",
     async (body) => {
@@ -74,6 +100,14 @@ describe("/api/events/[id]", () => {
       registrations: [registration],
       summary: { registered: 1, checkedIn: 0, available: 1 },
     });
+  });
+
+  test("GET etkinliğin açıklamasını döndürür", async () => {
+    const event = addEvent({ description: "Tanıtım" });
+    const response = await getEvent(new Request(URL), context(event.id));
+    const body = await response.json();
+
+    expect(body.event.description).toBe("Tanıtım");
   });
 
   test.each(["999", "abc"])(
